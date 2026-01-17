@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#9333ea">
+    <meta name="description" content="Kitaplarınızı takip edin">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kitaplığım">
+    
+    <title>Kitaplığım - Kitap Takip Uygulaması</title>
+    
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiS2l0YXBsxLHEn8SxbSIsInNob3J0X25hbWUiOiJLaXRhcGzEscSfxLFtIiwic3RhcnRfdXJsIjoiLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiNmOWZhZmIiLCJ0aGVtZV9jb2xvciI6IiM5MzMzZWEiLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxOTInIGhlaWdodD0nMTkyJyB2aWV3Qm94PScwIDAgMjQgMjQnJTNFJTNDcmVjdCB3aWR0aD0nMjQnIGhlaWdodD0nMjQnIGZpbGw9JyUyMzkzMzNlYScvJTNFJTNDcGF0aCBkPSdNNCAxOWg2VjVINHYxNG0xNiAwaDJWNWgtMnYxNG02LTJINDZ2LTJoOHYySDZ6JyBmaWxsPSd3aGl0ZScvJTNFJTNDL3N2ZyUzRSIsInNpemVzIjoiMTkyeDE5MiIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn0seyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWwsJTNDc3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgd2lkdGg9JzUxMicgaGVpZ2h0PSc1MTInIHZpZXdCb3g9JzAgMCAyNCAyNCclM0UlM0NyZWN0IHdpZHRoPScyNCcgaGVpZ2h0PScyNCcgZmlsbD0nJTIzOTMzM2VhJy8lM0UlM0NwYXRoIGQ9J000IDE5aDZWNUg0djE0bTE2IDBoMlY1aC0ydjE0TTYgMTdoOHYtMkg2djJ6JyBmaWxsPSd3aGl0ZScvJTNFJTNDL3N2ZyUzRSIsInNpemVzIjoiNTEyeDUxMiIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn1dfQ==">
+    
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%239333ea' d='M4 19h6V5H4v14m16 0h2V5h-2v14M6 17h8v-2H6v2z'/%3E%3C/svg%3E">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { overscroll-behavior: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-blue-50">
+    <div id="app"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+    <script type="module">
+        const { useState, useEffect } = React;
+
+        const icons = {
+            BookOpen: () => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>',
+            Plus: () => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+            X: () => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+            Clock: () => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+            TrendingUp: () => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>',
+            CheckCircle: () => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+            Upload: () => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>'
+        };
+
+        const Icon = ({ name, className = "w-6 h-6" }) => {
+            return React.createElement('span', {
+                className: className,
+                dangerouslySetInnerHTML: { __html: icons[name]() }
+            });
+        };
+
+        function BookTracker() {
+            const [books, setBooks] = useState([]);
+            const [activeTab, setActiveTab] = useState('reading');
+            const [showAddModal, setShowAddModal] = useState(false);
+            const [isProcessing, setIsProcessing] = useState(false);
+            const [newBook, setNewBook] = useState({
+                title: '', author: '', coverUrl: '', totalPages: '', currentPage: '', status: 'reading'
+            });
+
+            useEffect(() => {
+                const saved = localStorage.getItem('bookTrackerData');
+                if (saved) setBooks(JSON.parse(saved));
+            }, []);
+
+            useEffect(() => {
+                localStorage.setItem('bookTrackerData', JSON.stringify(books));
+            }, [books]);
+
+            const parseEpub = async (file) => {
+                setIsProcessing(true);
+                try {
+                    const zip = new JSZip();
+                    const contents = await zip.loadAsync(file);
+                    let metadata = { title: '', author: '', coverImage: null };
+
+                    let opfFile = null;
+                    const containerXml = await contents.file('META-INF/container.xml')?.async('text');
+                    
+                    if (containerXml) {
+                        const parser = new DOMParser();
+                        const containerDoc = parser.parseFromString(containerXml, 'text/xml');
+                        const rootfile = containerDoc.querySelector('rootfile');
+                        if (rootfile) {
+                            const opfPath = rootfile.getAttribute('full-path');
+                            opfFile = contents.file(opfPath);
+                        }
+                    }
+
+                    if (!opfFile) {
+                        Object.keys(contents.files).forEach(filename => {
+                            if (filename.endsWith('.opf')) opfFile = contents.files[filename];
+                        });
+                    }
+
+                    if (opfFile) {
+                        const opfContent = await opfFile.async('text');
+                        const parser = new DOMParser();
+                        const opfDoc = parser.parseFromString(opfContent, 'text/xml');
+
+                        const titleElement = opfDoc.querySelector('title');
+                        if (titleElement) metadata.title = titleElement.textContent.trim();
+
+                        const creatorElement = opfDoc.querySelector('creator');
+                        if (creatorElement) metadata.author = creatorElement.textContent.trim();
+
+                        const coverMeta = opfDoc.querySelector('meta[name="cover"]');
+                        let coverId = coverMeta?.getAttribute('content');
+                        
+                        if (!coverId) {
+                            const items = opfDoc.querySelectorAll('item');
+                            items.forEach(item => {
+                                const href = item.getAttribute('href');
+                                const id = item.getAttribute('id');
+                                if (href && (href.toLowerCase().includes('cover') || id?.toLowerCase().includes('cover'))) {
+                                    coverId = id;
+                                }
+                            });
+                        }
+
+                        if (coverId) {
+                            const coverItem = opfDoc.querySelector(`item[id="${coverId}"]`);
+                            if (coverItem) {
+                                let coverPath = coverItem.getAttribute('href');
+                                const opfPath = opfFile.name;
+                                const opfDir = opfPath.substring(0, opfPath.lastIndexOf('/') + 1);
+                                coverPath = opfDir + coverPath;
+
+                                const coverFile = contents.file(coverPath);
+                                if (coverFile) {
+                                    const coverBlob = await coverFile.async('blob');
+                                    metadata.coverImage = URL.createObjectURL(coverBlob);
+                                }
+                            }
+                        }
+
+                        if (!metadata.coverImage) {
+                            for (let filename in contents.files) {
+                                if (filename.match(/\.(jpg|jpeg|png|gif)$/i) && !contents.files[filename].dir) {
+                                    const imageBlob = await contents.files[filename].async('blob');
+                                    metadata.coverImage = URL.createObjectURL(imageBlob);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    if (!metadata.title) {
+                        metadata.title = file.name.replace('.epub', '').replace(/_/g, ' ');
+                    }
+
+                    setNewBook({
+                        ...newBook,
+                        title: metadata.title || 'Bilinmeyen Kitap',
+                        author: metadata.author || 'Bilinmeyen Yazar',
+                        coverUrl: metadata.coverImage || ''
+                    });
+
+                } catch (error) {
+                    console.error('EPUB okuma hatası:', error);
+                    alert('EPUB dosyası okunamadı. Lütfen bilgileri manuel girin.');
+                } finally {
+                    setIsProcessing(false);
+                }
+            };
+
+            const handleEpubUpload = (e) => {
+                const file = e.target.files[0];
+                if (file && file.name.endsWith('.epub')) {
+                    parseEpub(file);
+                } else {
+                    alert('Lütfen geçerli bir EPUB dosyası seçin');
+                }
+            };
+
+            const handleImageUpload = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        setNewBook({ ...newBook, coverUrl: reader.result });
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            const addBook = () => {
+                if (newBook.title && newBook.author) {
+                    const bookToAdd = {
+                        ...newBook,
+                        id: Date.now(),
+                        totalPages: parseInt(newBook.totalPages) || 0,
+                        currentPage: parseInt(newBook.currentPage) || 0,
+                        addedDate: new Date().toISOString()
+                    };
+                    setBooks([...books, bookToAdd]);
+                    setNewBook({ title: '', author: '', coverUrl: '', totalPages: '', currentPage: '', status: 'reading' });
+                    setShowAddModal(false);
+                }
+            };
+
+            const updateProgress = (id, newPage) => {
+                setBooks(books.map(book => {
+                    if (book.id === id) {
+                        const updatedPage = Math.min(parseInt(newPage) || 0, book.totalPages);
+                        return {
+                            ...book,
+                            currentPage: updatedPage,
+                            status: updatedPage >= book.totalPages ? 'finished' : book.status
+                        };
+                    }
+                    return book;
+                }));
+            };
+
+            const deleteBook = (id) => {
+                if (confirm('Bu kitabı silmek istediğinizden emin misiniz?')) {
+                    setBooks(books.filter(book => book.id !== id));
+                }
+            };
+
+            const moveBook = (id, newStatus) => {
+                setBooks(books.map(book => 
+                    book.id === id ? { ...book, status: newStatus } : book
+                ));
+            };
+
+            const filteredBooks = books.filter(book => {
+                if (activeTab === 'reading') return book.status === 'reading';
+                if (activeTab === 'toRead') return book.status === 'toRead';
+                if (activeTab === 'finished') return book.status === 'finished';
+                return true;
+            });
+
+            const stats = {
+                reading: books.filter(b => b.status === 'reading').length,
+                toRead: books.filter(b => b.status === 'toRead').length,
+                finished: books.filter(b => b.status === 'finished').length,
+                totalPages: books.filter(b => b.status === 'finished').reduce((sum, b) => sum + b.totalPages, 0)
+            };
+
+            return React.createElement('div', { className: "min-h-screen p-4 pb-20" },
+                React.createElement('div', { className: "max-w-6xl mx-auto" },
+                    React.createElement('div', { className: "bg-white rounded-2xl shadow-lg p-4 mb-4" },
+                        React.createElement('div', { className: "flex items-center justify-between mb-4" },
+                            React.createElement('div', { className: "flex items-center gap-2" },
+                                React.createElement(Icon, { name: "BookOpen", className: "w-7 h-7 text-purple-600" }),
+                                React.createElement('h1', { className: "text-2xl font-bold text-gray-800" }, 'Kitaplığım')
+                            ),
+                            React.createElement('button', {
+                                onClick: () => setShowAddModal(true),
+                                className: "flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg active:bg-purple-700"
+                            },
+                                React.createElement(Icon, { name: "Plus", className: "w-5 h-5" }),
+                                React.createElement('span', { className: "hidden sm:inline" }, 'Ekle')
+                            )
+                        ),
+                        React.createElement('div', { className: "grid grid-cols-2 md:grid-cols-4 gap-3" },
+                            [
+                                { icon: 'Clock', label: 'Okuyorum', value: stats.reading, color: 'blue' },
+                                { icon: 'TrendingUp', label: 'Okunacak', value: stats.toRead, color: 'yellow' },
+                                { icon: 'CheckCircle', label: 'Okudum', value: stats.finished, color: 'green' },
+                                { icon: 'BookOpen', label: 'Sayfa', value: stats.totalPages, color: 'purple' }
+                            ].map((stat, i) =>
+                                React.createElement('div', { key: i, className: `bg-${stat.color}-50 p-3 rounded-lg` },
+                                    React.createElement('div', { className: `flex items-center gap-2 text-${stat.color}-600 mb-1` },
+                                        React.createElement(Icon, { name: stat.icon, className: "w-4 h-4" }),
+                                        React.createElement('span', { className: "text-xs font-medium" }, stat.label)
+                                    ),
+                                    React.createElement('p', { className: "text-xl font-bold text-gray-800" }, stat.value)
+                                )
+                            )
+                        )
+                    ),
+                    React.createElement('div', { className: "flex gap-2 mb-4 overflow-x-auto no-scrollbar" },
+                        [
+                            { id: 'reading', label: 'Okuyorum' },
+                            { id: 'toRead', label: 'Okunacak' },
+                            { id: 'finished', label: 'Okudum' }
+                        ].map(tab =>
+                            React.createElement('button', {
+                                key: tab.id,
+                                onClick: () => setActiveTab(tab.id),
+                                className: `px-5 py-2.5 rounded-lg font-medium whitespace-nowrap ${
+                                    activeTab === tab.id ? 'bg-purple-600 text-white' : 'bg-white text-gray-600'
+                                }`
+                            }, tab.label)
+                        )
+                    ),
+                    React.createElement('div', { className: "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3" },
+                        filteredBooks.map(book => {
+                            const progress = book.totalPages > 0 ? Math.round((book.currentPage / book.totalPages) * 100) : 0;
+                            return React.createElement('div', { key: book.id, className: "bg-white rounded-xl shadow-md overflow-hidden" },
+                                React.createElement('div', { className: "relative aspect-[2/3] bg-gray-200" },
+                                    book.coverUrl ?
+                                        React.createElement('img', { src: book.coverUrl, alt: book.title, className: "w-full h-full object-cover" }) :
+                                        React.createElement('div', { className: "w-full h-full flex items-center justify-center" },
+                                            React.createElement(Icon, { name: "BookOpen", className: "w-10 h-10 text-gray-400" })
+                                        ),
+                                    React.createElement('button', {
+                                        onClick: () => deleteBook(book.id),
+                                        className: "absolute top-2 right-2 bg-red-500 text-white p-1.5 rounded-full active:bg-red-600"
+                                    },
+                                        React.createElement(Icon, { name: "X", className: "w-4 h-4" })
+                                    )
+                                ),
+                                React.createElement('div', { className: "p-3" },
+                                    React.createElement('h3', { className: "font-bold text-gray-800 mb-1 text-sm line-clamp-2" }, book.title),
+                                    React.createElement('p', { className: "text-xs text-gray-600 mb-2" }, book.author),
+                                    book.status === 'reading' && book.totalPages > 0 &&
+                                        React.createElement('div', { className: "mb-2" },
+                                            React.createElement('div', { className: "flex justify-between text-xs text-gray-600 mb-1" },
+                                                React.createElement('span', null, `${book.currentPage}/${book.totalPages}`),
+                                                React.createElement('span', null, `%${progress}`)
+                                            ),
+                                            React.createElement('div', { className: "w-full bg-gray-200 rounded-full h-1.5" },
+                                                React.createElement('div', {
+                                                    className: "bg-purple-600 h-1.5 rounded-full",
+                                                    style: { width: `${progress}%` }
+                                                })
+                                            ),
+                                            React.createElement('input', {
+                                                type: "number",
+                                                value: book.currentPage,
+                                                onChange: (e) => updateProgress(book.id, e.target.value),
+                                                className: "w-full mt-2 px-2 py-1 border rounded text-xs",
+                                                placeholder: "Sayfa"
+                                            })
+                                        ),
+                                    React.createElement('select', {
+                                        value: book.status,
+                                        onChange: (e) => moveBook(book.id, e.target.value),
+                                        className: "w-full px-2 py-1 border rounded text-xs bg-white"
+                                    },
+                                        React.createElement('option', { value: "reading" }, 'Okuyorum'),
+                                        React.createElement('option', { value: "toRead" }, 'Okunacak'),
+                                        React.createElement('option', { value: "finished" }, 'Okudum')
+                                    )
+                                )
+                            );
+                        })
+                    ),
+                    filteredBooks.length === 0 &&
+                        React.createElement('div', { className: "text-center py-12 bg-white rounded-xl" },
+                            React.createElement(Icon, { name: "BookOpen", className: "w-12 h-12 text-gray-300 mx-auto mb-3" }),
+                            React.createElement('p', { className: "text-gray-500 text-sm" }, 'Bu kategoride henüz kitap yok')
+                        )
+                ),
+                showAddModal &&
+                    React.createElement('div', { className: "fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" },
+                        React.createElement('div', { className: "bg-white rounded-2xl p-5 max-w-md w-full max-h-[90vh] overflow-y-auto" },
+                            React.createElement('div', { className: "flex items-center justify-between mb-4" },
+                                React.createElement('h2', { className: "text-xl font-bold text-gray-800" }, 'Yeni Kitap'),
+                                React.createElement('button', {
+                                    onClick: () => setShowAddModal(false),
+                                    className: "text-gray-500"
+                                },
+                                    React.createElement(Icon, { name: "X", className: "w-6 h-6" })
+                                )
+                            ),
+                            React.createElement('div', { className: "space-y-3" },
+                                React.createElement('div', { className: "bg-gradient-to-r from-purple-50 to-blue-50 p-4 rounded-lg border-2 border-dashed border-purple-300" },
+                                    React.createElement('label', { className: "flex flex-col items-center cursor-pointer" },
+                                        React.createElement(Icon, { name: "Upload", className: "w-8 h-8 text-purple-600 mb-2" }),
+                                        React.createElement('span', { className: "text-sm font-medium text-purple-700 mb-1" }, 'EPUB Yükle'),
+                                        React.createElement('span', { className: "text-xs text-gray-600 text-center" }, 'Otomatik bilgi çıkar'),
+                                        React.createElement('input', { type: "file", accept: ".epub", onChange: handleEpubUpload, className: "hidden" })
+                                    ),
+                                    isProcessing &&
+                                        React.createElement('div', { className: "mt-3 text-center" },
+                                            React.createElement('div', { className: "inline-block animate-spin rounded-full h-5 w-5 border-b-2 border-purple-600" }),
+                                            React.createElement('p', { className: "text-xs text-gray-600 mt-2" }, 'İşleniyor...')
+                                        )
+                                ),
+                                React.createElement('div', { className: "relative" },
+                                    React.createElement('div', { className: "absolute inset-0 flex items-center" },
+                                        React.createElement('div', { className: "w-full border-t border-gray-300" })
+                                    ),
+                                    React.createElement('div', { className: "relative flex justify-center text-xs" },
+                                        React.createElement('span', { className: "px-2 bg-white text-gray-500" }, 'veya manuel')
+                                    )
+                                ),
+                                React.createElement('input', {
+                                    type: "text",
+                                    value: newBook.title,
+                                    onChange: (e) => setNewBook({ ...newBook, title: e.target.value }),
+                                    className: "w-full px-3 py-2 border rounded-lg text-sm",
+                                    placeholder: "Kitap Adı *"
+                                }),
+                                React.createElement('input', {
+                                    type: "text",
+                                    value: newBook.author,
+                                    onChange: (e) => setNewBook({ ...newBook, author: e.target.value }),
+                                    className: "w-full px-3 py-2 border rounded-lg text-sm",
+                                    placeholder: "Yazar *"
+                                }),
+                                React.createElement('input', {
+                                    type: "number",
+                                    value: newBook.totalPages,
+                                    onChange: (e) => setNewBook({ ...newBook, totalPages: e.target.value }),
+                                    className: "w-full px-3 py-2 border rounded-lg text-sm",
+                                    placeholder: "Toplam Sayfa"
+                                }),
+                                React.createElement('select', {
+                                    value: newBook.status,
+                                    onChange: (e) => setNewBook({ ...newBook, status: e.target.value }),
+                                    className: "w-full px-3 py-2 border rounded-lg text-sm bg-white"
+                                },
+                                    React.createElement('option', { value: "reading" }, 'Okuyorum'),
+                                    React.createElement('option', { value: "toRead" }, 'Okunacak'),
+                                    React.createElement('option', { value: "finished" }, 'Okudum')
+                                ),
+                                newBook.coverUrl &&
+                                    React.createElement('img', { src: newBook.coverUrl, alt: "Kapak", className: "h-40 mx-auto rounded-lg shadow-md" }),
+                                React.createElement('input', {
+                                    type: "file",
+                                    accept: "image/*",
+                                    onChange: handleImageUpload,
+                                    className: "w-full px-3 py-2 border rounded-lg text-xs"
+                                }),
+                                React.createElement('button', {
+                                    onClick: addBook,
+                                    disabled: !newBook.title || !newBook.author,
+                                    className: "w-full bg-purple-600 text-white py-2.5 rounded-lg font-medium active:bg-purple-700 disabled:bg-gray-400"
+                                }, 'Ekle')
+                            )
+                        )
+                    )
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('app'));
+        root.render(React.createElement(BookTracker));
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('data:text/javascript;
